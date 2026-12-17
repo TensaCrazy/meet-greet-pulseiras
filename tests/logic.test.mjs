@@ -214,7 +214,7 @@ test('cron fechar-dia: sem segredo 401; com segredo encerra o dia e apaga as fot
   const db2 = { query: async (texto, params = []) => (await pg2.query(texto, params)).rows };
   await ensureSchema(db2);
   try {
-    const { default: apiHandler } = await import('../api/[...path].js');
+    const { default: apiHandler } = await import('../api/index.js');
     const cronHandler = (req, res) => apiHandler({ url: '/api/cron/fechar-dia', ...req }, res);
     process.env.CRON_SECRET = 'segredo-teste-cron';
     const mockRes = () => ({

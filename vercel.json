@@ -1,1 +1,1 @@
-{"crons":[{"path":"/api/cron/fechar-dia","schedule":"59 4 * * *"}]}
+{"crons":[{"path":"/api/cron/fechar-dia","schedule":"59 4 * * *"}],"rewrites":[{"destination":"/api/index?__rota=$1","source":"/api/(.*)"}]}

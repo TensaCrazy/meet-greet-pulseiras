@@ -91,7 +91,7 @@ Para rodar a API localmente com banco de verdade, use `vercel dev` com `DATABASE
 
 ```
 api/
-  [...path].js         roteador único (catch-all) — única Serverless Function; despacha todas as rotas /api/...
+  index.js            roteador único (via rewrite em vercel.json) — única Serverless Function; despacha todas as rotas /api/...
   _logic.js            lógica compartilhada (scan atômico, lote, admin, usuários/auth, consulta)
   _db.js               conexão Neon + autenticação/papéis + erros
   _handlers/           handlers de cada rota (prefixo _ = não viram funções; o plano Hobby permite no máximo 12)

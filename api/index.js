@@ -42,6 +42,11 @@ const ROTAS = new Map([
 ]);
 
 function caminhoDaRota(req) {
+  // Na Vercel, o rewrite de vercel.json entrega a rota original em ?__rota=...
+  const viaRewrite = req.query?.__rota;
+  if (typeof viaRewrite === 'string' && viaRewrite) {
+    return viaRewrite.split('/').filter(Boolean).map((s) => decodeURIComponent(s)).join('/');
+  }
   let pathname = '';
   try {
     pathname = new URL(req.url, 'http://localhost').pathname;
