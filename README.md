@@ -3,15 +3,23 @@
 App web multi-celular de controle de pulseiras do meet & greet por QR Code.
 Versão 0 (teste). Vários celulares da equipe escaneiam contra o mesmo banco Postgres em tempo real, cada pessoa com o seu usuário.
 
+- **App no ar:** https://meet-greet-pulseiras-tcz.vercel.app
+- **Código:** https://github.com/TensaCrazy/meet-greet-pulseiras (público)
+- **Hospedagem:** Vercel (equipe TCZ, plano Hobby) + Neon Postgres gratuito (São Paulo). Deploy automático a cada push na `main`.
+
 ## Como funciona
 
-1. **Entrada** — a equipe escaneia o QR da pulseira ao colocá-la no braço da pessoa e vincula o nome (do ingresso). A pulseira passa de `emitida` para `ativada`.
-2. **Meet & Greet** — escaneia de novo: se estiver `ativada`, libera **uma única vez** (tela verde com o nome vinculado para conferência) e a pulseira vira `utilizada`.
-3. **Terceira leitura** — negada (tela vermelha), mostrando quando e por quem foi utilizada. Pulseira que nunca passou pela entrada também é negada.
+1. **Entrada (duas etapas)** — a equipe escaneia o QR da pulseira ao colocá-la no braço da pessoa. Primeiro o app mostra o código e quantas vezes ele já foi escaneado (consulta, sem registrar evento); depois pede o nome (obrigatório) e ativa a pulseira (`emitida` → `ativada`). Em seguida abre a **foto da pessoa** (câmera do aparelho, com opção de pular — pulseira sem foto mostra aviso no Meet).
+2. **Meet & Greet** — escaneia de novo: se estiver `ativada`, libera **uma única vez** (tela verde com o código em destaque, QR pequeno, foto grande e nome vinculado para conferência) e a pulseira vira `utilizada`.
+3. **Terceira leitura** — negada (tela vermelha), mostrando quando e por quem foi utilizada. Pulseira que nunca passou pela entrada também é negada, assim como pulseira de outro dia e código inexistente. Toda tentativa vai ao log (horário, operador, ponto, resultado).
 4. **Consultar** — qualquer usuário logado consulta um código: estado atual, quantas vezes o QR já foi escaneado e o histórico resumido.
 5. **Sem internet** — o escaneamento fica numa fila no aparelho (veredito âmbar "registrado no aparelho") e sincroniza quando a conexão voltar, atribuído ao usuário que escaneou. Se a sessão expirar, a fila espera o novo login do mesmo usuário. Offline, a garantia de uso único depende de um validador por sessão até sincronizar.
 
-Regras que fecham a fraude: pulseira com lacre inviolável + QR no pulso (foto/print não vale) + conferência do nome na tela verde.
+Regras que fecham a fraude: pulseira com lacre inviolável + QR no pulso (foto/print não vale) + conferência do rosto e do nome na tela verde.
+
+## QR Codes das pulseiras (só admin)
+
+No **Painel**, ao abrir uma sessão, a seção **"QR Codes das pulseiras"** gera os códigos da sessão (**Gerar 50 / 100 / 200** ou outra quantidade, até 2000) e baixa o **PDF para imprimir nas pulseiras** (A4, 16 QR Codes por página com o código sob cada um e moldura de recorte; o PDF traz todos os códigos da sessão). Também há folha na tela, PNG e CSV. Códigos no formato `MG-XXXX-XXXX`, aleatórios e sem caracteres ambíguos. Geração, listagem e PDF são exclusivos do administrador — a API responde 403 para operadores.
 
 ## Usuários e papéis
 
@@ -112,6 +120,21 @@ api/
     admin.js             POST /api/admin (admin — bloquear/reativar, apagar fotos)
     setup.js             POST /api/setup (tabelas + bootstrap do admin + sessão de teste opcional)
 src/main.js            app (login, Entrada, Meet, Consultar, Painel, Usuários, câmera, fila offline)
+src/pdf.js             geração do PDF de QR Codes (A4, grade para recorte)
 public/                manifest, service worker, ícones
-tests/                 testes com PGlite
+tests/                 testes com PGlite (lógica/auth/dias) + testes do PDF
 ```
+
+## Estado e pendências (handoff — 17/12/2026)
+
+A v0 está publicada e testada no endereço público (ativação com nome, foto no Meet, liberação única, negações, contagem, simultaneidade liberando só uma, operador barrado nas rotas de admin). O administrador `mateus` já fez o primeiro login e trocou a senha.
+
+Pendências conhecidas para a próxima rodada:
+
+- **Câmera em aparelho real:** a leitura de QR e a foto só foram exercitadas via API e testes locais; validar velocidade de leitura e qualidade da foto nos celulares da equipe (roteiro de teste com 9 cenários no kit da equipe).
+- **Foto pulável:** hoje a foto pode ser pulada com toque explícito ("Pular foto") e o Meet avisa "Sem foto — confira o documento". Decidir, após o teste com a equipe, se a foto vira obrigatória.
+- **Cadastro no primeiro escaneamento (proposta):** hoje os códigos são pré-gerados em lote (o que recusa QR inventado). Alternativa desenhada: códigos assinados (assinatura secreta no servidor), banco limpo e cadastro no primeiro escaneamento, mantendo a recusa a QR forjado. Não implementado.
+- **Sessões de teste no banco:** além da "Meet & Greet — Teste" (20 pulseiras), existem sessões "Teste de publicação (Muse)" dos testes de publicação no Dia 1 de 17/12/2026, que se encerra às 23h59 do mesmo dia.
+- **Operação do evento:** definir sessões/vagas por atração, operadores por sessão e a pulseira física com lacre inviolável e QR variável (cotação pendente; referência Tyvek base ~R$ 0,35/unidade sem QR variável).
+
+Para contribuir: o repositório é público (clone livre). Para enviar alterações, fork + pull request, ou peça ao Mateus para adicionar você como colaborador em GitHub → Settings → Collaborators. Para testar no app no ar, o Mateus cria seu usuário na aba **Usuários** (admin ou operador); senhas temporárias são trocadas no primeiro login.
