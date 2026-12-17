@@ -122,6 +122,7 @@
 
         <div class="cartao">
           <h3>Sessões do dia</h3>
+          <p class="ajuda">Toque numa sessão para abrir os QR Codes dela: gerar 50, 100 ou 200 e baixar o PDF para imprimir nas pulseiras.</p>
           <div id="lista-sessoes"></div>
           <details>
             <summary>Nova sessão</summary>
@@ -138,13 +139,22 @@
           <h3 id="sessao-titulo"></h3>
           <p id="sessao-dia" class="ajuda"></p>
           <div class="contadores" id="contadores"></div>
+          <h3>QR Codes das pulseiras</h3>
+          <p class="ajuda">Gere os códigos desta sessão e baixe o PDF para imprimir nas pulseiras. O PDF traz todos os QR Codes da sessão.</p>
           <div class="linha-botoes" id="linha-lote">
-            <input id="lote-qtd" type="number" min="1" max="2000" value="20" />
-            <button id="btn-lote" class="btn btn-laranja">Gerar pulseiras</button>
+            <button class="btn btn-laranja btn-lote-rapido" data-qtd="50">Gerar 50</button>
+            <button class="btn btn-laranja btn-lote-rapido" data-qtd="100">Gerar 100</button>
+            <button class="btn btn-laranja btn-lote-rapido" data-qtd="200">Gerar 200</button>
           </div>
           <div class="linha-botoes">
-            <button id="btn-folha" class="btn btn-claro">Folha de QRs</button>
-            <button id="btn-folha-png" class="btn btn-claro">Baixar folha PNG</button>
+            <input id="lote-qtd" type="number" min="1" max="2000" value="50" aria-label="Outra quantidade" />
+            <button id="btn-lote" class="btn btn-claro">Gerar outra quantidade</button>
+          </div>
+          <p id="lote-resultado" class="ajuda" hidden></p>
+          <div class="linha-botoes">
+            <button id="btn-pdf" class="btn btn-laranja">Baixar PDF dos QR Codes</button>
+            <button id="btn-folha" class="btn btn-claro">Ver folha</button>
+            <button id="btn-folha-png" class="btn btn-claro">Baixar PNG</button>
             <button id="btn-csv" class="btn btn-claro">Exportar CSV</button>
           </div>
           <button id="btn-apagar-fotos" class="btn btn-claro">Apagar fotos da sessão</button>

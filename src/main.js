@@ -1,5 +1,6 @@
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
+import { gerarPdfQRCodes } from './pdf.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -833,6 +834,33 @@ async function montarFolha() {
   return urls;
 }
 
+async function baixarPdfQRCodes() {
+  if (!sessaoAtual) return;
+  const btn = $('#btn-pdf');
+  btn.disabled = true;
+  btn.textContent = 'Gerando PDF…';
+  try {
+    const { pulseiras } = await api(`/api/wristbands?sessionId=${sessaoAtual.id}`);
+    if (!pulseiras.length) { alert('Gere QR Codes antes de baixar o PDF.'); return; }
+    const { blob } = await gerarPdfQRCodes({
+      codigos: pulseiras.map((p) => p.codigo),
+      atracao: sessaoAtual.atracao,
+      diaRotulo: sessaoAtual.dia_rotulo || '',
+      diaData: fmtDiaData(sessaoAtual.dia_data),
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `qrcodes-${sessaoAtual.atracao.replace(/\W+/g, '-').toLowerCase()}.pdf`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Baixar PDF dos QR Codes';
+  }
+}
+
 async function baixarFolhaPNG() {
   const urls = await montarFolha();
   if (!urls?.length) { alert('Gere pulseiras antes de baixar a folha.'); return; }
@@ -1076,12 +1104,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (r.teste?.sessaoId) await carregarSessao(r.teste.sessaoId);
     } catch (e) { alert(e.message); }
   };
-  $('#btn-lote').onclick = async () => {
+  async function gerarLote(quantidade) {
+    if (!sessaoAtual) return;
+    const resultado = $('#lote-resultado');
     try {
-      await api('/api/batch', { metodo: 'POST', corpo: { sessionId: sessaoAtual.id, quantidade: Number($('#lote-qtd').value) } });
+      const r = await api('/api/batch', { metodo: 'POST', corpo: { sessionId: sessaoAtual.id, quantidade } });
       await carregarSessao(sessaoAtual.id);
+      resultado.textContent = `${r.codigos.length} QR Codes gerados para esta sessão. Toque em "Baixar PDF dos QR Codes" para imprimir nas pulseiras.`;
+      resultado.hidden = false;
     } catch (e) { alert(e.message); }
-  };
+  }
+  $$('.btn-lote-rapido').forEach((b) => { b.onclick = () => gerarLote(Number(b.dataset.qtd)); });
+  $('#btn-lote').onclick = () => gerarLote(Number($('#lote-qtd').value));
+  $('#btn-pdf').onclick = baixarPdfQRCodes;
   $('#btn-folha').onclick = async () => {
     const urls = await montarFolha();
     if (!urls?.length) { alert('Gere pulseiras antes de montar a folha.'); return; }

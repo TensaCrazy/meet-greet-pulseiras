@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "jspdf": "^4.2.1",
     "jsqr": "^1.4.0",
     "qrcode": "^1.5.4"
   },
@@ -15,7 +16,7 @@
     "build": "node scripts/make-icons.mjs && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "node --test tests/logic.test.mjs"
+    "test": "node --test tests/logic.test.mjs tests/pdf.test.mjs"
   },
   "type": "module",
   "version": "0.2.0"
