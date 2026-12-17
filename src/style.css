@@ -9,6 +9,9 @@
   --ambar: #d97706;
 }
 * { box-sizing: border-box; }
+/* O atributo hidden precisa vencer qualquer display definido nas classes/IDs
+   (ex.: #foto-modal e #veredito usam display:flex e cobririam a tela). */
+[hidden] { display: none !important; }
 body {
   margin: 0; background: #fff; color: var(--texto);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

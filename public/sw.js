@@ -1,5 +1,5 @@
 // Service worker — cache versionado; navegação nunca responde com resposta redirecionada em cache.
-const CACHE = 'mg-pulseiras-v0.2.0';
+const CACHE = 'mg-pulseiras-v0.2.1';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
