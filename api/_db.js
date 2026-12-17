@@ -15,7 +15,10 @@ export function getDb() {
   }
   if (!dbCache) {
     const sql = neon(process.env.DATABASE_URL);
-    dbCache = { query: (texto, params = []) => sql.query(texto, params) };
+    dbCache = {
+      query: (texto, params = []) =>
+        typeof sql.query === 'function' ? sql.query(texto, params) : sql(texto, params),
+    };
   }
   return dbCache;
 }
