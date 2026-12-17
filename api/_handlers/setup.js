@@ -1,5 +1,5 @@
-import { getDbReady, requireAuth, handleError, methodGuard } from './_db.js';
-import { bootstrapAdmin, seedTestSession } from './_logic.js';
+import { getDbReady, requireAuth, handleError, methodGuard } from '../_db.js';
+import { bootstrapAdmin, seedTestSession } from '../_logic.js';
 
 // Setup inicial: cria as tabelas e o administrador inicial (ADMIN_USERNAME/ADMIN_PASSWORD)
 // apenas se ainda não existir nenhum usuário. Depois disso, exige login de admin.

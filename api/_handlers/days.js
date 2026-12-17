@@ -1,5 +1,5 @@
-import { requireAuth, handleError, methodGuard } from './_db.js';
-import { listEventDays, createEventDay, diaCorrente } from './_logic.js';
+import { requireAuth, handleError, methodGuard } from '../_db.js';
+import { listEventDays, createEventDay, diaCorrente } from '../_logic.js';
 
 // Dias do evento: GET lista os dias com contadores (admin) e o dia corrente;
 // POST cria um dia futuro com rótulo próprio (admin).

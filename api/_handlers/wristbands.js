@@ -1,5 +1,5 @@
-import { requireAuth, handleError, methodGuard } from './_db.js';
-import { listWristbands, listWristbandsDia } from './_logic.js';
+import { requireAuth, handleError, methodGuard } from '../_db.js';
+import { listWristbands, listWristbandsDia } from '../_logic.js';
 
 // Planilha de códigos da sessão ou do dia inteiro — somente admin.
 export default async function handler(req, res) {

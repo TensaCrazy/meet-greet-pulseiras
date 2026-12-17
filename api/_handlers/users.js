@@ -1,5 +1,5 @@
-import { requireAuth, handleError, methodGuard } from './_db.js';
-import { listUsers, createUser, setUserActive, resetUserPassword } from './_logic.js';
+import { requireAuth, handleError, methodGuard } from '../_db.js';
+import { listUsers, createUser, setUserActive, resetUserPassword } from '../_logic.js';
 
 // Gestão de usuários — somente admin.
 export default async function handler(req, res) {

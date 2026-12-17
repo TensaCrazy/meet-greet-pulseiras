@@ -1,5 +1,5 @@
-import { requireAuth, handleError, methodGuard } from './_db.js';
-import { listScans } from './_logic.js';
+import { requireAuth, handleError, methodGuard } from '../_db.js';
+import { listScans } from '../_logic.js';
 
 export default async function handler(req, res) {
   if (!methodGuard(req, res, ['GET'])) return;

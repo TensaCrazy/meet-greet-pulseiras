@@ -1,5 +1,5 @@
-import { requireAuth, handleError, methodGuard } from './_db.js';
-import { consultaCodigo } from './_logic.js';
+import { requireAuth, handleError, methodGuard } from '../_db.js';
+import { consultaCodigo } from '../_logic.js';
 
 // Consulta de um código: status, contagem de escaneamentos e histórico resumido.
 // Qualquer papel logado pode consultar.

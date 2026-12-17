@@ -1,5 +1,5 @@
-import { requireAuth, handleError, methodGuard } from './_db.js';
-import { salvarFoto, buscarFoto } from './_logic.js';
+import { requireAuth, handleError, methodGuard } from '../_db.js';
+import { salvarFoto, buscarFoto } from '../_logic.js';
 
 // Foto da pessoa: POST salva/refaz (pulseira ativada), GET busca.
 // Qualquer papel logado; sem login, ninguém acessa.

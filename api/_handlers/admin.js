@@ -1,5 +1,5 @@
-import { requireAuth, handleError, methodGuard } from './_db.js';
-import { adminWristband, apagarFotosSessao } from './_logic.js';
+import { requireAuth, handleError, methodGuard } from '../_db.js';
+import { adminWristband, apagarFotosSessao } from '../_logic.js';
 
 // Ações de admin: bloquear/reativar pulseira e apagar as fotos da sessão.
 export default async function handler(req, res) {

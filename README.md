@@ -91,24 +91,26 @@ Para rodar a API localmente com banco de verdade, use `vercel dev` com `DATABASE
 
 ```
 api/
+  [...path].js         roteador único (catch-all) — única Serverless Function; despacha todas as rotas /api/...
   _logic.js            lógica compartilhada (scan atômico, lote, admin, usuários/auth, consulta)
   _db.js               conexão Neon + autenticação/papéis + erros
-  auth/login.js        POST /api/auth/login
-  auth/logout.js       POST /api/auth/logout
-  auth/me.js           GET  /api/auth/me
-  auth/change-password.js POST /api/auth/change-password
-  users.js             GET/POST /api/users (admin)
-  consulta.js          GET  /api/consulta?codigo= (qualquer papel)
-  scan.js              POST /api/scan
-  days.js              GET/POST /api/days (admin — dias do evento e contadores)
-  sessions.js          GET/POST /api/sessions (admin; ?eventDayId= filtra por dia)
-  batch.js             POST /api/batch (admin)
-  wristbands.js        GET  /api/wristbands (admin — planilha por sessionId ou eventDayId)
-  log.js               GET  /api/log (admin; ?eventDayId= e ?sessionId=)
-  foto.js              GET/POST /api/foto (foto da pessoa)
-  cron/fechar-dia.js   GET  /api/cron/fechar-dia (cron 23h59 — encerra o dia)
-  admin.js             POST /api/admin (admin — bloquear/reativar, apagar fotos)
-  setup.js             POST /api/setup (tabelas + bootstrap do admin + sessão de teste opcional)
+  _handlers/           handlers de cada rota (prefixo _ = não viram funções; o plano Hobby permite no máximo 12)
+    auth-login.js        POST /api/auth/login
+    auth-logout.js       POST /api/auth/logout
+    auth-me.js           GET  /api/auth/me
+    auth-change-password.js POST /api/auth/change-password
+    users.js             GET/POST /api/users (admin)
+    consulta.js          GET  /api/consulta?codigo= (qualquer papel)
+    scan.js              POST /api/scan
+    days.js              GET/POST /api/days (admin — dias do evento e contadores)
+    sessions.js          GET/POST /api/sessions (admin; ?eventDayId= filtra por dia)
+    batch.js             POST /api/batch (admin)
+    wristbands.js        GET  /api/wristbands (admin — planilha por sessionId ou eventDayId)
+    log.js               GET  /api/log (admin; ?eventDayId= e ?sessionId=)
+    foto.js              GET/POST /api/foto (foto da pessoa)
+    cron-fechar-dia.js   GET  /api/cron/fechar-dia (cron 23h59 — encerra o dia)
+    admin.js             POST /api/admin (admin — bloquear/reativar, apagar fotos)
+    setup.js             POST /api/setup (tabelas + bootstrap do admin + sessão de teste opcional)
 src/main.js            app (login, Entrada, Meet, Consultar, Painel, Usuários, câmera, fila offline)
 public/                manifest, service worker, ícones
 tests/                 testes com PGlite

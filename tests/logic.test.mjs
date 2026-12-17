@@ -214,7 +214,8 @@ test('cron fechar-dia: sem segredo 401; com segredo encerra o dia e apaga as fot
   const db2 = { query: async (texto, params = []) => (await pg2.query(texto, params)).rows };
   await ensureSchema(db2);
   try {
-    const { default: cronHandler } = await import('../api/cron/fechar-dia.js');
+    const { default: apiHandler } = await import('../api/[...path].js');
+    const cronHandler = (req, res) => apiHandler({ url: '/api/cron/fechar-dia', ...req }, res);
     process.env.CRON_SECRET = 'segredo-teste-cron';
     const mockRes = () => ({
       statusCode: null, body: null,
@@ -230,10 +231,20 @@ test('cron fechar-dia: sem segredo 401; com segredo encerra o dia e apaga as fot
     const PNG_1PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
     await salvarFoto(db2, { codigo, foto: PNG_1PX, operador: 'E1', clientEventId: ev(), ocorridoEm: DIA1, agora: DIA1 });
 
+    // Roteador único: rota desconhecida → 404 JSON; método errado → 405 JSON
+    let res = mockRes();
+    await apiHandler({ method: 'GET', url: '/api/rota-inexistente', headers: {} }, res);
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.erro, 'nao_encontrada');
+    res = mockRes();
+    await apiHandler({ method: 'DELETE', url: '/api/cron/fechar-dia', headers: {} }, res);
+    assert.equal(res.statusCode, 405);
+    assert.equal(res.body.erro, 'metodo');
+
     // Sem segredo → 401; segredo errado → 401; sem CRON_SECRET definido → 401
     assert.equal(cronAutorizado(undefined, 'x'), false);
     assert.equal(cronAutorizado('Bearer x', ''), false);
-    let res = mockRes();
+    res = mockRes();
     await cronHandler({ method: 'GET', headers: {}, db: db2, agora: FECHAMENTO }, res);
     assert.equal(res.statusCode, 401);
     res = mockRes();
