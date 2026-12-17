@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "sharp": "^0.35.6",
+    "vite": "^6.0.0"
+  },
+  "name": "meet-greet-pulseiras",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/make-icons.mjs && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "node --test tests/logic.test.mjs"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}

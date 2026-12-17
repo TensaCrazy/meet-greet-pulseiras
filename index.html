@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f97316" />
+  <title>ANAC NERD — Comic Nerd · Meet &amp; Greet</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <strong>ANAC NERD</strong>
+      <span>Comic Nerd — Meet &amp; Greet</span>
+    </div>
+    <div class="topo-dir">
+      <span id="usuario-info" hidden></span>
+      <span class="conexao" id="conexao" title="Estado da conexão">●</span>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- Login -->
+    <section id="tela-login" class="tela">
+      <h1>Controle de pulseiras</h1>
+      <p class="ajuda">Entre com o seu usuário da equipe.</p>
+      <label>Usuário
+        <input id="login-usuario" type="text" autocomplete="username" autocapitalize="none" placeholder="Seu usuário" />
+      </label>
+      <label>Senha
+        <input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha" />
+      </label>
+      <button id="login-entrar" class="btn btn-laranja">Entrar</button>
+      <p id="login-erro" class="erro" hidden></p>
+    </section>
+
+    <!-- Troca de senha (obrigatória no primeiro login) -->
+    <section id="tela-senha" class="tela" hidden>
+      <h1 id="senha-titulo">Troque sua senha</h1>
+      <p class="ajuda" id="senha-ajuda">Sua senha é temporária. Defina uma nova para continuar.</p>
+      <label>Senha atual
+        <input id="senha-atual" type="password" autocomplete="current-password" />
+      </label>
+      <label>Nova senha (mín. 8 caracteres)
+        <input id="senha-nova" type="password" autocomplete="new-password" />
+      </label>
+      <button id="senha-salvar" class="btn btn-laranja">Salvar nova senha</button>
+      <p id="senha-erro" class="erro" hidden></p>
+    </section>
+
+    <!-- App -->
+    <section id="tela-app" hidden>
+      <nav class="abas" id="abas">
+        <button class="aba ativa" data-aba="entrada">Entrada</button>
+        <button class="aba" data-aba="meet">Meet &amp; Greet</button>
+        <button class="aba" data-aba="consultar">Consultar</button>
+        <button class="aba" data-aba="painel" data-admin hidden>Painel</button>
+        <button class="aba" data-aba="usuarios" data-admin hidden>Usuários</button>
+      </nav>
+
+      <div id="faixa-fila" class="faixa-fila" hidden>
+        <span id="faixa-fila-texto"></span>
+        <button id="btn-sincronizar" class="btn-mini">Sincronizar</button>
+      </div>
+      <div id="relatorio-sync" class="relatorio" hidden></div>
+      <div id="dia-banner" class="dia-banner" hidden></div>
+
+      <!-- ENTRADA -->
+      <div id="aba-entrada" class="conteudo-aba">
+        <h2>Ativar pulseira</h2>
+        <p class="ajuda">Escaneie o QR da pulseira ao colocar no braço da pessoa. O app mostra o código e quantas vezes ele já foi escaneado; depois você preenche o nome para ativar.</p>
+        <div class="scanner" id="scanner-entrada"></div>
+        <div class="manual">
+          <input id="entrada-codigo" type="text" autocomplete="off" placeholder="Ou digite o código (MG-XXXX-XXXX)" />
+          <button id="entrada-manual" class="btn btn-laranja">Verificar</button>
+        </div>
+        <div id="entrada-detalhe"></div>
+      </div>
+
+      <!-- MEET -->
+      <div id="aba-meet" class="conteudo-aba" hidden>
+        <h2>Validar no Meet &amp; Greet</h2>
+        <p class="ajuda">Escaneie a pulseira no pulso da pessoa. Confira o nome na tela verde.</p>
+        <div class="scanner" id="scanner-meet"></div>
+        <div class="manual">
+          <input id="meet-codigo" type="text" autocomplete="off" placeholder="Ou digite o código (MG-XXXX-XXXX)" />
+          <button id="meet-manual" class="btn btn-laranja">Validar</button>
+        </div>
+      </div>
+
+      <!-- CONSULTAR -->
+      <div id="aba-consultar" class="conteudo-aba" hidden>
+        <h2>Consultar código</h2>
+        <p class="ajuda">Veja o estado atual da pulseira e quantas vezes o QR já foi escaneado.</p>
+        <div class="scanner" id="scanner-consultar"></div>
+        <div class="manual">
+          <input id="consultar-codigo" type="text" autocomplete="off" placeholder="Ou digite o código (MG-XXXX-XXXX)" />
+          <button id="consultar-manual" class="btn btn-laranja">Consultar</button>
+        </div>
+        <div id="consulta-resultado"></div>
+      </div>
+
+      <!-- PAINEL (admin) -->
+      <div id="aba-painel" class="conteudo-aba" hidden>
+        <h2>Painel</h2>
+        <div class="cartao">
+          <h3>Dias do evento</h3>
+          <p class="ajuda">Cada dia tem sua planilha e seu log. Às 23h59 as fotos são apagadas e o dia se encerra — depois disso, nada nele pode ser alterado.</p>
+          <div id="lista-dias"></div>
+          <div class="contadores" id="contadores-dia"></div>
+          <details>
+            <summary>Novo dia (futuro)</summary>
+            <label>Data <input id="dia-data" type="date" /></label>
+            <label>Rótulo <input id="dia-rotulo" type="text" placeholder="Ex.: Dia 2" /></label>
+            <button id="dia-criar" class="btn btn-laranja">Criar dia</button>
+          </details>
+          <button id="btn-csv-dia" class="btn btn-claro">Exportar CSV do dia</button>
+        </div>
+
+        <div class="cartao">
+          <h3>Sessões do dia</h3>
+          <div id="lista-sessoes"></div>
+          <details>
+            <summary>Nova sessão</summary>
+            <label>Dia <select id="sess-dia"></select></label>
+            <label>Atração <input id="sess-atracao" type="text" placeholder="Ex.: Dublador convidado" /></label>
+            <label>Data e hora <input id="sess-data" type="datetime-local" /></label>
+            <label>Capacidade <input id="sess-capacidade" type="number" min="1" placeholder="Ex.: 100" /></label>
+            <button id="sess-criar" class="btn btn-laranja">Criar sessão</button>
+          </details>
+          <button id="btn-teste" class="btn btn-claro">Criar sessão de teste (20 pulseiras)</button>
+        </div>
+
+        <div class="cartao" id="cartao-sessao" hidden>
+          <h3 id="sessao-titulo"></h3>
+          <p id="sessao-dia" class="ajuda"></p>
+          <div class="contadores" id="contadores"></div>
+          <div class="linha-botoes" id="linha-lote">
+            <input id="lote-qtd" type="number" min="1" max="2000" value="20" />
+            <button id="btn-lote" class="btn btn-laranja">Gerar pulseiras</button>
+          </div>
+          <div class="linha-botoes">
+            <button id="btn-folha" class="btn btn-claro">Folha de QRs</button>
+            <button id="btn-folha-png" class="btn btn-claro">Baixar folha PNG</button>
+            <button id="btn-csv" class="btn btn-claro">Exportar CSV</button>
+          </div>
+          <button id="btn-apagar-fotos" class="btn btn-claro">Apagar fotos da sessão</button>
+          <input id="busca" type="search" placeholder="Buscar por código ou nome" />
+          <div class="tabela-rolavel">
+            <table id="planilha">
+              <thead><tr><th>Código</th><th>Status</th><th>Nome</th><th>Foto</th><th>Scans</th><th></th></tr></thead>
+              <tbody id="planilha-corpo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h3>Log do dia</h3>
+          <div id="lista-log"></div>
+        </div>
+
+        <div class="cartao aviso">
+          <h3>Regras que fecham a fraude</h3>
+          <ul>
+            <li>Use pulseira com <strong>lacre inviolável</strong> (rasga ao tirar) junto com o QR.</li>
+            <li>No Meet, só vale QR <strong>no pulso</strong>, com lacre íntegro — foto ou print não vale.</li>
+            <li>Confira o <strong>nome</strong> da tela verde com a pessoa/documento.</li>
+            <li>Sem internet, a garantia de uso único depende de <strong>um validador por sessão</strong> até sincronizar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- USUÁRIOS (admin) -->
+      <div id="aba-usuarios" class="conteudo-aba" hidden>
+        <h2>Usuários da equipe</h2>
+        <div id="lista-usuarios"></div>
+        <div class="cartao">
+          <h3>Novo usuário</h3>
+          <label>Usuário <input id="usr-username" type="text" autocapitalize="none" placeholder="Ex.: maria.entrada" /></label>
+          <label>Nome de exibição <input id="usr-display" type="text" placeholder="Ex.: Maria — Entrada" /></label>
+          <label>Papel
+            <select id="usr-role">
+              <option value="operador">Operador (escanear e consultar)</option>
+              <option value="admin">Administrador (tudo)</option>
+            </select>
+          </label>
+          <button id="usr-criar" class="btn btn-laranja">Criar usuário</button>
+          <p class="ajuda">A senha temporária aparece uma vez aqui e a pessoa troca no primeiro login.</p>
+          <p id="usr-resultado" class="relatorio" hidden></p>
+        </div>
+      </div>
+
+      <div class="rodape-conta">
+        <button id="btn-minha-senha" class="btn btn-claro">Trocar minha senha</button>
+        <button id="btn-sair" class="btn btn-claro">Sair</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Veredito em tela cheia -->
+  <div id="veredito" hidden>
+    <div id="veredito-icone"></div>
+    <div id="veredito-titulo"></div>
+    <div id="veredito-detalhe"></div>
+    <div id="veredito-toque">Toque para continuar</div>
+  </div>
+
+  <!-- Foto da pessoa -->
+  <div id="foto-modal" hidden>
+    <div class="foto-caixa">
+      <h2 id="foto-titulo">Tirar foto da pessoa</h2>
+      <p class="ajuda" id="foto-ajuda">A foto aparece na tela do Meet para comparar o rosto.</p>
+      <div class="foto-palco">
+        <video id="foto-video" playsinline muted hidden></video>
+        <img id="foto-preview" alt="Foto capturada" hidden />
+        <span id="foto-espera">Abrindo câmera…</span>
+      </div>
+      <input id="foto-arquivo" type="file" accept="image/*" capture="environment" hidden />
+      <p id="foto-erro" class="erro" hidden></p>
+      <button id="foto-capturar" class="btn btn-laranja">Capturar foto</button>
+      <button id="foto-usar" class="btn btn-laranja" hidden>Usar esta foto</button>
+      <button id="foto-refazer" class="btn btn-claro" hidden>Refazer foto</button>
+      <button id="foto-pular" class="btn btn-claro">Pular foto</button>
+    </div>
+  </div>
+
+  <!-- Folha de impressão -->
+  <section id="folha" hidden>
+    <div class="folha-topo">
+      <strong>ANAC NERD</strong> — Comic Nerd · Meet &amp; Greet
+      <div id="folha-sessao"></div>
+    </div>
+    <div id="folha-grade"></div>
+    <div class="folha-botoes">
+      <button id="folha-imprimir" class="btn btn-laranja">Imprimir</button>
+      <button id="folha-fechar" class="btn btn-claro">Voltar</button>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

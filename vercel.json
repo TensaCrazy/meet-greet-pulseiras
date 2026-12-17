@@ -1,0 +1,1 @@
+{"crons":[{"path":"/api/cron/fechar-dia","schedule":"59 4 * * *"}]}
